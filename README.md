@@ -162,7 +162,7 @@ tools/rps.sh some-query.ps1                             # 不需要桌面的查�
 
 7. **远程 ssh 里起的后台进程，会话一断就被杀**
    - 现象：想改完 sshd 配置后「延迟几秒重启 sshd」（直接重启会把自己这条 ssh 断掉），用 `Start-Process` 起了个后台 PowerShell，ssh 会话结束时它跟着被杀，sshd 没重启。
-   - 解法：建一次性 SYSTEM 计划任务：`schtasks /create /tn tmp-restart /tr "<命令>" /sc once /st 00:00 /ru SYSTEM /f`，然后 `schtasks /run /tn tmp-restart`，用完 `schtasks /delete /tn tmp-restart /f`。计划任务不属于 ssh 会话，不会被连带杀掉。
+   - 解法：建一次性 SYSTEM 计划任务：`schtasks /create /tn tmp-restart /tr "<命令>" /sc once /st 00:00 /ru SYSTEM /f`，然后 `schtasks /run /tn tmp-restart`，用完 `schtasks /delete /tn tmp-restart /f`。计划任务不属于 ssh 会话，不会被连带杀掉。（实测可行：Win10 企业版上这样重启 sshd 后，22 口从 0.0.0.0 改为只听 127.0.0.1。）
 
 8. **远程跑 ps1：执行策略和引号**
    - 现象：`ssh win "powershell -File x.ps1"` 被执行策略拦；改成 `-Command "…"` 后经过 Mac shell → ssh → cmd → powershell 三层，引号、`$`、`|` 一层层被吃掉，极易坏。
@@ -170,7 +170,7 @@ tools/rps.sh some-query.ps1                             # 不需要桌面的查�
 
 9. **ssh 进去是会话 0，看不到桌面**
    - 现象：在 ssh 里截图是黑的、找不到窗口、点击无效。
-   - 解法：用桌面用户身份登记**交互式**计划任务（`schtasks /ru <桌面用户> /it`，或 `New-ScheduledTaskPrincipal -LogonType Interactive`，见 `tools/install-ui-task.ps1`）跑脚本——只在该用户已登录时运行，落在他的桌面会话里。另外三个小坑：
+   - 解法：用桌面用户身份登记**交互式**计划任务（`schtasks /ru <桌面用户> /it`，或 `New-ScheduledTaskPrincipal -LogonType Interactive`，见 `tools/install-ui-task.ps1`）跑脚本——只在该用户已登录时运行，落在他的桌面会话里。（实测：以管理员身份 ssh 进去后，给同一个已登录的桌面账号建 `/it` 任务不用填密码。）另外三个小坑：
      - 脚本含中文要存成 **UTF-8 带 BOM**，否则 Windows PowerShell 5.1 按 ANSI 读，中文乱码甚至语法错（`ui.sh` 上传前自动补 BOM；`build-bat.sh` 生成的 bat 也写出带 BOM 的 ps1）。
      - 先调 `SetProcessDPIAware`，否则屏幕缩放不是 100% 时截图尺寸和点击坐标对不上。
      - 剪贴板粘贴在某些自绘控件里无效，改用 SendKeys 直接打字（`TypeText`）。

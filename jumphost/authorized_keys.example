@@ -1,0 +1,6 @@
+# /home/rtunnel/.ssh/authorized_keys（或你给隧道账号定的家目录）
+# 每台 Windows 一行：setup.ps1 跑完，结果文件里「隧道公钥」那一整行贴在选项后面。
+# restrict 关掉一切，再只开 port-forwarding，且只许听自己那个口；command 强制成 /usr/bin/false，登不了 shell。
+# permitlisten 需要 OpenSSH 7.8 及以上。
+restrict,port-forwarding,permitlisten="127.0.0.1:<port-a>",command="/usr/bin/false" ssh-ed25519 <tunnel-public-key-of-pc-a> rtunnel-<PC-A-NAME>
+restrict,port-forwarding,permitlisten="127.0.0.1:<port-b>",command="/usr/bin/false" ssh-ed25519 <tunnel-public-key-of-pc-b> rtunnel-<PC-B-NAME>

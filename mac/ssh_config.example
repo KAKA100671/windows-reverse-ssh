@@ -1,0 +1,20 @@
+# 追加到 Mac 的 ~/.ssh/config
+# 你平时登跳板机的账号（不是隧道账号；隧道账号登不了 shell，也不许 -J 跳转）
+Host jumphost
+    HostName <jumphost.example.com>
+    Port 22
+    User <your-jumphost-user>
+    IdentityFile ~/.ssh/<your-jumphost-key>
+    IdentitiesOnly yes
+
+# 每台 Windows 一段：经跳板机连到它在跳板机 127.0.0.1 上占的口
+Host win-a
+    HostName 127.0.0.1
+    Port <port-a>
+    User <windows-user>
+    ProxyJump jumphost
+    IdentityFile ~/.ssh/<key-for-windows>
+    IdentitiesOnly yes
+    # 每台 Windows 主机密钥不同但都叫 127.0.0.1，分开记，免得互相顶掉
+    HostKeyAlias win-a
+    ServerAliveInterval 30

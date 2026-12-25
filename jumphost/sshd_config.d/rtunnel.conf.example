@@ -1,0 +1,18 @@
+# 跳板机 sshd：隧道账号只许「在 127.0.0.1 上听指定口」，别的什么都不许。
+# 放法见 README「跳板机端」：贴到 /etc/ssh/sshd_config 末尾最稳；
+# 放进 sshd_config.d/ 的话先确认主配置的 Include 行位置，再用 sshd -T -C 核对生效（见 README）。
+# 每加一台 Windows，就在 PermitListen 后面加一个口（与 authorized_keys 里那行的 permitlisten 一致）。
+
+Match User rtunnel
+    PasswordAuthentication no
+    PubkeyAuthentication yes
+    AuthenticationMethods publickey
+    AllowTcpForwarding remote
+    PermitListen 127.0.0.1:<port-a> 127.0.0.1:<port-b>
+    PermitOpen none
+    AllowStreamLocalForwarding no
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTTY no
+    ClientAliveInterval 30
+    ClientAliveCountMax 3
